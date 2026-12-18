@@ -1,0 +1,22 @@
+{
+  "name": "vivid-walls-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Makes the Vivid Walls wallpapers on a local GPU and builds the catalog the app reads.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "generate": "node generate.mjs",
+    "finish": "node finish.mjs",
+    "catalog": "node catalog.mjs",
+    "sheets": "node sheets.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

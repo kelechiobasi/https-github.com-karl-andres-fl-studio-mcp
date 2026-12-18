@@ -1,17 +1,17 @@
 import { Alert, Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
+import { DownloadSize, Wallpaper } from './catalog';
 import { fileNameFor } from './fileName';
-import { Wallpaper } from './pexels';
 
 /**
- * Downloads the full-resolution original and saves it to the device's photo gallery.
+ * Downloads the wallpaper at the chosen size and saves it to the photo gallery.
  *
  * Asks for save-only access and never names the "photo" permission: on Android that
  * would mean reading the whole library, which Expo Go refuses and Google Play restricts.
  * For the same reason it doesn't sort photos into an album (that needs read access).
  */
-export async function saveWallpaper(w: Wallpaper): Promise<boolean> {
+export async function saveWallpaper(w: Wallpaper, size: DownloadSize): Promise<boolean> {
   try {
     const perm = await requestPermissionsAsync(true);
     if (!perm.granted) {
@@ -23,9 +23,10 @@ export async function saveWallpaper(w: Wallpaper): Promise<boolean> {
     return false;
   }
 
+  const url = w.files[size];
   try {
-    const dest = new File(Paths.cache, fileNameFor(w.id, w.original));
-    const file = await File.downloadFileAsync(w.original, dest, { idempotent: true });
+    const dest = new File(Paths.cache, fileNameFor(`${w.id}-${size}`, url));
+    const file = await File.downloadFileAsync(url, dest, { idempotent: true });
     await Asset.create(file.uri);
     try {
       file.delete();

@@ -1,32 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loadFavorites, saveFavorites, toggle, FAVORITES_KEY } from '../favorites';
-import { Wallpaper } from '../pexels';
-
-const w = (id: string) => ({ id }) as Wallpaper;
+import { FAVORITES_KEY, loadFavorites, saveFavorites, toggle } from '../favorites';
 
 beforeEach(() => AsyncStorage.clear());
 
 describe('toggle', () => {
   it('adds newest first, removes if present', () => {
-    const one = toggle([], w('1'));
-    const two = toggle(one, w('2'));
-    expect(two.map((x) => x.id)).toEqual(['2', '1']);
-    expect(toggle(two, w('1')).map((x) => x.id)).toEqual(['2']);
+    const two = toggle(toggle([], 'cars-001'), 'space-002');
+    expect(two).toEqual(['space-002', 'cars-001']);
+    expect(toggle(two, 'cars-001')).toEqual(['space-002']);
   });
 });
 
 describe('persistence', () => {
   it('round-trips', async () => {
-    await saveFavorites([w('5')]);
-    expect((await loadFavorites()).map((x) => x.id)).toEqual(['5']);
+    await saveFavorites(['ocean-005']);
+    expect(await loadFavorites()).toEqual(['ocean-005']);
   });
   it('returns [] for nothing stored', async () => {
     expect(await loadFavorites()).toEqual([]);
   });
-  it('returns [] for corrupt data', async () => {
+  it('returns [] for corrupt data and drops non-ids', async () => {
     await AsyncStorage.setItem(FAVORITES_KEY, '{not json');
     expect(await loadFavorites()).toEqual([]);
     await AsyncStorage.setItem(FAVORITES_KEY, '{"a":1}');
     expect(await loadFavorites()).toEqual([]);
+    await AsyncStorage.setItem(FAVORITES_KEY, '["cars-001", 7, null]');
+    expect(await loadFavorites()).toEqual(['cars-001']);
   });
 });

@@ -1,4 +1,4 @@
-import { Wallpaper } from './pexels';
+import { Wallpaper } from './catalog';
 
 /** The list the full-screen viewer swipes through. Set right before navigating. */
 let session: { items: Wallpaper[]; index: number } = { items: [], index: 0 };

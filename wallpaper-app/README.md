@@ -1,18 +1,19 @@
 # Vivid Walls
 
-A phone wallpaper app (Android and iPhone) with HD, 1440p and 4K wallpapers in 20 categories. Each category scrolls endlessly. The app also has search, a resolution filter, favorites and full-resolution downloads.
+A phone wallpaper app (Android and iPhone) with HD, 1440p and 4K wallpapers in 20 categories. Each category scrolls endlessly. The app also has search, favorites and three download sizes (4K, 1440p, 1080p).
 
-The wallpapers come from **Pexels**, whose photos are free to use in commercial apps. The app follows the Pexels API rules: a "Photos provided by Pexels" link wherever results appear, and a "Photo by … on Pexels" credit on every wallpaper. Nothing is bundled in the app; images load as you scroll.
+The wallpapers are **original, AI-generated art** made with the generator in `../wallpaper-gen/`. Each wallpaper is produced locally, upscaled to 4K, and served as one image set with a small catalog file. The app reads the catalog from a single URL and loads images from there.
 
 **Steps marked ✋ need you personally** (your accounts, payments, ID checks or your phone). Everything else, Claude can run on your computer once it's connected.
 
 ---
 
-## 1. ✋ Get your free Pexels API key (2 minutes)
-1. Sign up at https://www.pexels.com/api/ and copy your key.
-2. In this folder, copy `.env.example` to `.env` and paste the key after `EXPO_PUBLIC_PEXELS_API_KEY=`.
+## 1. Point the app at a wallpaper catalog
+1. Copy `.env.example` to `.env`.
+2. Put the catalog's base URL in `EXPO_PUBLIC_CATALOG_URL` (ending with `/`). For a local pilot, use the LAN URL that `wallpaper-gen/serve.mjs` prints on start (e.g. `http://192.168.1.20:8080/`). For a public launch, use your Cloudflare hosting URL.
+3. Restart Expo with `npx expo start -c` so the new value is picked up.
 
-The free key allows 200 requests an hour and 20,000 a month (one request = 40 wallpapers). The app caches results to stay well under that. For a public launch, email api@pexels.com with screenshots of the Pexels credits in the app to ask for a higher limit (free if you qualify).
+The catalog path is `${URL}catalog.json`; images are at `${URL}w/<id>/{thumb.webp,1080.jpg,1440.jpg,4k.jpg}`.
 
 ## 2. Run it on your phone (quick test)
 1. ✋ Install **Expo Go** from the Play Store or App Store.
@@ -28,9 +29,9 @@ The free key allows 200 requests an hour and 20,000 a month (one request = 40 wa
 This builds in Expo's cloud; no Android Studio needed.
 1. ✋ Create a free account at https://expo.dev/signup, then run `npx eas-cli@latest login`.
 2. Link the project (adds its ID to `app.json`): `npx eas-cli@latest init`
-3. Give the cloud build your Pexels key. Your `.env` file isn't uploaded, on purpose, so the key goes in here; the command asks you for it:
+3. Give the cloud build your catalog URL (public, so it's fine as a plain env variable):
    ```bash
-   npx eas-cli@latest env:set --environment preview --environment production --name EXPO_PUBLIC_PEXELS_API_KEY --visibility sensitive
+   npx eas-cli@latest env:set --environment preview --environment production --name EXPO_PUBLIC_CATALOG_URL --value https://walls.example.com/
    ```
 4. Build: `npx eas-cli@latest build --platform android --profile preview`
 5. ✋ When it finishes (about 10 to 20 minutes), open the link it prints on your phone and install the APK.
@@ -57,12 +58,11 @@ Later updates: run step 3 again (the version number goes up automatically) and u
 - **Before releasing ads, update** `store/PRIVACY.md` and the Play Console Data safety form; AdMob collects device identifiers.
 
 ## Content rules (keep the app in the stores)
-- Categories are themes only (Cinematic, Gaming Setups, Anime-style Landscapes…). Don't add queries for movie, game or anime brands or characters; studios file takedowns and stores remove apps for it.
-- Keep the Pexels link and photographer credits visible.
+- Categories are themes only (Cinematic, Gaming Setups, Anime-style Landscapes…). The generator's prompts never name a brand, a real person, a studio or a real place: this is what keeps the app clear of DMCA takedowns.
 - The app only asks to *save* photos, never to read your library (Google Play restricts photo-reading permissions). `app.json` blocks those permissions on Android; keep it that way.
 
 ## Development
-- `npm test` runs unit tests for the Pexels client, cache, resolution labels, categories, favorites and file names
+- `npm test` runs unit tests for the catalog, the on-device cache, resolution labels, categories, favorites and file names
 - `npm run typecheck`
 - Screens live in `src/app` (Expo Router); logic lives in `src/lib`; categories live in `src/data/categories.ts`
 - Icons and store graphics are generated from `design/mark.js`: `node design/render.js .` then `python3 design/flatten.py .` (needs Playwright and Pillow)

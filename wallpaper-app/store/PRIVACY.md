@@ -9,10 +9,11 @@ We don't collect any personal information. The app has no accounts, no sign-up, 
 
 ## Information stored on your device
 - **Favorites**: wallpapers you mark as favorites are saved only on your device. Uninstalling the app deletes them.
-- **Cache**: recently viewed wallpapers and lists of results are cached on your device so the app loads faster.
+- **Cache**: the list of wallpapers and the images you have viewed are cached on your device so the app loads faster and works briefly offline.
+- **Preferences**: the download size you last picked (4K, 1440p or 1080p) is saved on your device.
 
-## Third-party service: Pexels
-Wallpapers are loaded from Pexels (pexels.com). When the app loads images or search results, your device connects to Pexels' servers. Pexels receives the standard information any website receives, such as your IP address and the search terms you enter. Pexels handles this under its own privacy policy: https://www.pexels.com/privacy-policy/
+## Where the wallpapers come from
+Wallpapers are original art, created by the publisher and hosted on the publisher's servers. When the app opens or loads an image, your device connects to those servers. The host receives the standard information any website receives, such as your IP address and which image was requested, as part of delivering the file. Nothing else is sent.
 
 ## Permissions
 - **Save to photos**: used only to save a wallpaper you choose to download into your photo gallery. The app can't see or read your other photos.

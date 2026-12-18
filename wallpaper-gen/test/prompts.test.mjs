@@ -88,3 +88,21 @@ test('interleave alternates categories', () => {
   assert.equal(items[20].id, 'cars-002');
   assert.equal(items.length, 40);
 });
+
+test('every search suggestion in the app matches a prompt tag or a category title', async () => {
+  const { default: suggestions } = await import('../../wallpaper-app/src/data/searchSuggestions.json', { with: { type: 'json' } });
+  // Same synonym rules as searchCatalog in wallpaper-app/src/lib/catalog.ts.
+  const synonyms = new Map([['gray', 'grey'], ['color', 'colour'], ['colors', 'colour'], ['galaxies', 'galaxy']]);
+  const multi = new Map([['northern lights', 'aurora']]);
+  const items = buildPrompts();
+  const titles = CATEGORIES.map((c) => c.title.toLowerCase()).join(' ');
+  const tags = new Set();
+  for (const it of items) for (const t of it.tags) tags.add(t);
+  const text = `${titles} ${[...tags].join(' ')}`;
+  for (const raw of suggestions) {
+    let s = raw.toLowerCase();
+    for (const [from, to] of multi) s = s.split(from).join(to);
+    const terms = s.split(/[^a-z0-9]+/).filter(Boolean).map((t) => synonyms.get(t) ?? t);
+    assert.ok(terms.every((t) => text.includes(t)), `suggestion "${raw}" matches no prompt tag or category title`);
+  }
+});

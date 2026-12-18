@@ -83,8 +83,11 @@ export default function ViewerScreen() {
                 disabled={saving}
                 onPress={async () => {
                   setSaving(true);
-                  await saveWallpaper(current);
-                  setSaving(false);
+                  try {
+                    await saveWallpaper(current);
+                  } finally {
+                    setSaving(false);
+                  }
                 }}
               >
                 {saving ? <ActivityIndicator color="#fff" /> : <Ionicons name="download-outline" size={20} color="#fff" />}

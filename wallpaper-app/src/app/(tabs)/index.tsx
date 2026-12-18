@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { PexelsCredit } from '../../components/PexelsCredit';
 import { CATEGORIES } from '../../data/categories';
 import { loadCovers } from '../../lib/covers';
 import { colors, tileTints } from '../../theme';
@@ -30,6 +31,9 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Pick a vibe</Text>
           <Text style={styles.sub}>HD, 1440p & 4K phone wallpapers — new ones every scroll.</Text>
+          <View style={{ marginTop: 8, marginLeft: -12 }}>
+            <PexelsCredit />
+          </View>
         </View>
       }
       renderItem={({ item, index }) => (

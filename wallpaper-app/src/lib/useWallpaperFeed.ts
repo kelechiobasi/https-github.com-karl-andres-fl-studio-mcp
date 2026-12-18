@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchPhotos, mergeUnique, PexelsError, Wallpaper } from './pexels';
+import { getPhotos } from './cache';
+import { mergeUnique, PexelsError, Wallpaper } from './pexels';
 
 type State = { items: Wallpaper[]; loading: boolean; refreshing: boolean; error: string | null; hasMore: boolean };
 
@@ -12,14 +13,14 @@ export function useWallpaperFeed(query: string) {
   const busy = useRef(false);
   const current = useRef(query);
 
-  const load = useCallback(async (reset: boolean) => {
+  const load = useCallback(async (reset: boolean, force = false) => {
     if (!current.current || busy.current) return;
     busy.current = true;
     const q = current.current;
     const nextPage = reset ? 1 : page.current + 1;
     setState((s) => ({ ...s, loading: true, refreshing: reset && s.items.length > 0, error: null }));
     try {
-      const { items, hasMore } = await fetchPhotos(q, nextPage);
+      const { items, hasMore } = await getPhotos(q, nextPage, { force });
       if (current.current !== q) return;
       page.current = nextPage;
       setState((s) => ({
@@ -50,5 +51,5 @@ export function useWallpaperFeed(query: string) {
     if (state.hasMore && !state.error) load(false);
   }, [state.hasMore, state.error, load]);
 
-  return { ...state, loadMore, refresh: () => load(true), retry: () => load(state.items.length === 0) };
+  return { ...state, loadMore, refresh: () => load(true, true), retry: () => load(state.items.length === 0) };
 }

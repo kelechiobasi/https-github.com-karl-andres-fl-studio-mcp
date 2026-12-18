@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { PexelsCredit } from '../../components/PexelsCredit';
 import { ResFilterBar } from '../../components/ResFilterBar';
 import { WallpaperGrid } from '../../components/WallpaperGrid';
 import { ResFilter } from '../../lib/resolution';
@@ -50,7 +51,12 @@ export default function SearchScreen() {
           onEndReached={feed.loadMore}
           onRefresh={feed.refresh}
           onRetry={feed.retry}
-          header={<ResFilterBar value={filter} onChange={setFilter} />}
+          header={
+            <View>
+              <ResFilterBar value={filter} onChange={setFilter} />
+              <PexelsCredit />
+            </View>
+          }
           empty={<Text style={styles.empty}>No HD wallpapers found for “{query}”. Try another word.</Text>}
         />
       ) : (

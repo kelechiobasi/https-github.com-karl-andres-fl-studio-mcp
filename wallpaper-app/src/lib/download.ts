@@ -1,33 +1,42 @@
 import { Alert, Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
-import { Album, Asset, requestPermissionsAsync } from 'expo-media-library';
+import { Asset, requestPermissionsAsync } from 'expo-media-library';
+import { fileNameFor } from './fileName';
 import { Wallpaper } from './pexels';
 
-const ALBUM = 'Wallpapers';
-
-/** Downloads the full-resolution original and saves it to the device's photo library. */
+/**
+ * Downloads the full-resolution original and saves it to the device's photo gallery.
+ *
+ * Asks for save-only access and never names the "photo" permission: on Android that
+ * would mean reading the whole library, which Expo Go refuses and Google Play restricts.
+ * For the same reason it doesn't sort photos into an album (that needs read access).
+ */
 export async function saveWallpaper(w: Wallpaper): Promise<boolean> {
-  const perm = await requestPermissionsAsync(true, ['photo']);
-  if (!perm.granted) {
-    Alert.alert('Permission needed', 'Allow photo access in Settings so wallpapers can be saved to your gallery.');
+  try {
+    const perm = await requestPermissionsAsync(true);
+    if (!perm.granted) {
+      Alert.alert('Permission needed', 'Allow Vivid Walls to save photos (in your phone Settings) to download wallpapers.');
+      return false;
+    }
+  } catch {
+    Alert.alert('Saving unavailable', "This phone didn't let the app save photos.");
     return false;
   }
+
   try {
-    const dest = new File(Paths.cache, `wallpaper-${w.id}.jpg`);
+    const dest = new File(Paths.cache, fileNameFor(w.id, w.original));
     const file = await File.downloadFileAsync(w.original, dest, { idempotent: true });
-    const asset = await Asset.create(file.uri);
+    await Asset.create(file.uri);
     try {
-      const album = await Album.get(ALBUM);
-      if (album) await album.add([asset]);
-      else await Album.create(ALBUM, [asset]);
+      file.delete();
     } catch {
-      // Album access can need extra permission; the photo is already saved.
+      // Cache files are cleared by the system eventually.
     }
     Alert.alert(
-      'Saved',
+      'Saved to your gallery',
       Platform.OS === 'android'
-        ? 'Saved to your gallery. Open it in Photos, tap ⋮ → "Use as" → Wallpaper.'
-        : 'Saved to Photos. Open it, tap Share → "Use as Wallpaper".'
+        ? 'Open it in your Gallery or Photos app, tap ⋮ and choose "Set as wallpaper" (or "Use as").'
+        : 'Open it in Photos, tap Share → "Use as Wallpaper".'
     );
     return true;
   } catch {

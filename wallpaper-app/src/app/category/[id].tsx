@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ErrorView } from '../../components/ErrorView';
+import { PexelsCredit } from '../../components/PexelsCredit';
 import { ResFilterBar } from '../../components/ResFilterBar';
 import { WallpaperGrid } from '../../components/WallpaperGrid';
 import { CATEGORIES } from '../../data/categories';
@@ -34,7 +35,12 @@ export default function CategoryScreen() {
         onEndReached={feed.loadMore}
         onRefresh={feed.refresh}
         onRetry={feed.retry}
-        header={<ResFilterBar value={filter} onChange={setFilter} />}
+        header={
+          <View>
+            <ResFilterBar value={filter} onChange={setFilter} />
+            <PexelsCredit />
+          </View>
+        }
       />
     </View>
   );

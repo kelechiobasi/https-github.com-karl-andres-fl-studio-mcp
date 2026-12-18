@@ -26,7 +26,7 @@ describe('toWallpaper', () => {
     const w = toWallpaper(photo())!;
     expect(w).toMatchObject({ id: '1', res: '4K', photographer: 'Ana', pageUrl: 'https://www.pexels.com/photo/1/' });
     expect(w.original).toBe('https://images.pexels.com/1/orig.jpg');
-    expect(w.thumb).toBe('https://images.pexels.com/1/m.jpg');
+    expect(w.thumb).toBe('https://images.pexels.com/1/orig.jpg?auto=compress&cs=tinysrgb&h=650');
   });
   it('drops landscape photos', () => {
     expect(toWallpaper(photo({ width: 4000, height: 3000 }))).toBeNull();

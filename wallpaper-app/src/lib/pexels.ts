@@ -59,15 +59,16 @@ export function toWallpaper(p: PexelsPhoto): Wallpaper | null {
   if (p.height <= p.width) return null;
   const res = classify(p.width, p.height);
   if (!res) return null;
-  // Full-screen preview sized for phones (~1200px tall short side is fine on screen);
+  // Grid thumbnails and full-screen previews are resized by the Pexels CDN;
   // "original" is the true full-resolution file used for downloads.
+  const thumb = `${p.src.original}?auto=compress&cs=tinysrgb&h=650`;
   const full = `${p.src.original}?auto=compress&cs=tinysrgb&h=2400`;
   return {
     id: String(p.id),
     width: p.width,
     height: p.height,
     res,
-    thumb: p.src.medium,
+    thumb,
     full,
     original: p.src.original,
     photographer: p.photographer,
